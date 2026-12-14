@@ -34,6 +34,12 @@ const tunnelDefinitions = [
 setPersistence(auth, browserLocalPersistence).catch(console.warn);
 
 document.addEventListener("DOMContentLoaded", () => {
+    // Evitar que clics en el selector de mapa se propaguen al mapa Leaflet
+    const switcher = document.getElementById('map-layer-switcher');
+    if (switcher && window.L) {
+        L.DomEvent.disableClickPropagation(switcher);
+    }
+
     onAuthStateChanged(auth, async (user) => {
         if (user) {
             usuarioActualGlobal = user;
@@ -318,11 +324,42 @@ function inicializarAplicacionMapa() {
     const map = L.map('map', { zoomControl: false }).setView([-12.0464, -77.0428], 12);
     L.control.zoom({ position: 'topright' }).addTo(map);
 
-    L.tileLayer('https://{s}.google.com/vt/lyrs=m&x={x}&y={y}&z={z}', {
+    // Capas base de Google Maps: Mapa Vial (Gris) y Satelital Híbrido (Tenue)
+    const grayTileLayer = L.tileLayer('https://{s}.google.com/vt/lyrs=m&x={x}&y={y}&z={z}', {
       maxZoom: 20,
       subdomains: ['mt0', 'mt1', 'mt2', 'mt3'],
       attribution: '&copy; Google Maps'
-    }).addTo(map);
+    });
+
+    const satelliteTileLayer = L.tileLayer('https://{s}.google.com/vt/lyrs=y&x={x}&y={y}&z={z}', {
+      maxZoom: 20,
+      subdomains: ['mt0', 'mt1', 'mt2', 'mt3'],
+      attribution: '&copy; Google Satellite'
+    });
+
+    // Iniciar en modo Mapa Gris por defecto
+    grayTileLayer.addTo(map);
+
+    // Función global para alternar entre Mapa Gris y Satélite Tenue
+    window.cambiarVistaMapa = function(modo) {
+      const mapEl = document.getElementById('map');
+      const btnGray = document.getElementById('btn-map-gray');
+      const btnSat = document.getElementById('btn-map-sat');
+
+      if (modo === 'satellite') {
+        if (map.hasLayer(grayTileLayer)) map.removeLayer(grayTileLayer);
+        if (!map.hasLayer(satelliteTileLayer)) satelliteTileLayer.addTo(map);
+        if (mapEl) mapEl.classList.add('satellite-mode');
+        if (btnGray) btnGray.classList.remove('active');
+        if (btnSat) btnSat.classList.add('active');
+      } else {
+        if (map.hasLayer(satelliteTileLayer)) map.removeLayer(satelliteTileLayer);
+        if (!map.hasLayer(grayTileLayer)) grayTileLayer.addTo(map);
+        if (mapEl) mapEl.classList.remove('satellite-mode');
+        if (btnSat) btnSat.classList.remove('active');
+        if (btnGray) btnGray.classList.add('active');
+      }
+    };
 
     let polygonsLayer = L.layerGroup().addTo(map);
     let linesLayer = L.layerGroup().addTo(map);
