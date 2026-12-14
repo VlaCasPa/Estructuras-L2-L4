@@ -104,6 +104,12 @@
   <div class="app-container">
     <!-- Mapa -->
     <div id="map">
+      <!-- Selector flotante Mapa Gris / Satélite -->
+      <div class="map-layer-switcher" id="map-layer-switcher">
+        <button type="button" id="btn-map-gray" class="layer-switch-btn active" onclick="window.cambiarVistaMapa('gray')">Mapa Gris</button>
+        <button type="button" id="btn-map-sat" class="layer-switch-btn" onclick="window.cambiarVistaMapa('satellite')">Satélite</button>
+      </div>
+
       <div class="author-credit">Desarrollado por Vladimir Casas</div>
     </div>
 
